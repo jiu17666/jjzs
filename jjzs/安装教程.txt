@@ -1,0 +1,83 @@
+99助手 安装部署文档（简单版）
+适用版本
+当前项目：PHP + MySQL 版本
+支持一键安装页配置数据库（无需手改代码）
+一、环境要求（先准备好）
+Linux 服务器（宝塔/小皮都可）
+PHP >= 7.4（建议 8.x）
+MySQL >= 5.7（建议 8.0）
+PHP 扩展：pdo_mysql
+Web 服务：Nginx 或 Apache
+二、上传程序
+把程序完整上传到网站目录（能看到 index.php、install.php 的那层）
+确认目录存在并可写：
+storage/
+storage/uploads/
+storage/dedup-results/（程序会自动创建）
+三、宝塔里先建数据库（建议）
+宝塔 -> 数据库 -> 添加数据库
+记下：
+数据库名
+数据库用户名
+数据库密码
+地址（一般 127.0.0.1）
+端口（一般 3306）
+四、打开安装页（核心）
+浏览器访问：
+
+根目录部署：https://你的域名/install.php
+子目录部署：https://你的域名/子目录/install.php
+安装页分两步：
+
+第 1 步：数据库配置
+填写并保存测试：
+
+MySQL 主机：127.0.0.1
+端口：3306
+数据库名：你刚建的库
+数据库账号：你刚建的账号
+数据库密码：你刚建的密码
+点击：保存并测试连接
+
+成功后，程序会自动生成配置文件：
+
+config/database.php
+第 2 步：创建管理员
+填写管理员用户名和密码，点击创建。
+
+五、登录与功能验证
+访问登录页：/login.php
+登录后测试 3 件事：
+
+输入几行文本执行去重
+点击“下载可入库结果TXT”
+在日志后面的“历史可入库结果”里下载历史 TXT
+六、异步导入（重要）
+如果你要用“批量导入（异步任务）”，必须启动 worker：
+
+cd /www/wwwroot/你的站点目录
+php worker_import.php --sleep=2
+不启动 worker，导入任务会一直是 pending。
+
+七、上线后安全项（必须做）
+禁用或删除 install.php
+开启 HTTPS
+Nginx/Apache 禁止直接访问：
+includes/
+storage/
+配置伪静态：
+location ~ ^/(includes|storage)/ {
+    deny all;
+}
+
+八、常见问题（速查）
+1) MySQL 连接失败 1045
+账号或密码不对
+数据库用户未授权
+解决：回安装页重新填，或在宝塔重置数据库账号密码
+九、迁移旧 SQLite 数据（可选）
+如果你有老版本 storage/app.db，可迁移到 MySQL：
+
+cd /www/wwwroot/你的站点目录
+php migrate_sqlite_to_mysql.php
+注意：迁移脚本会覆盖目标 MySQL 表，先备份。
